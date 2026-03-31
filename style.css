@@ -571,6 +571,132 @@ body {
 }
 
 /* ═══════════════════════════════════════════════
+   COLLAPSIBLE FORM SECTIONS
+═══════════════════════════════════════════════ */
+.form-section h3 {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.form-section h3::after {
+  content: '▲';
+  font-size: 8px;
+  opacity: 0.55;
+  flex-shrink: 0;
+  margin-left: 6px;
+  transition: transform 0.25s ease;
+}
+.form-section.collapsed h3::after {
+  transform: rotate(180deg);
+}
+.section-body {
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+/* ═══════════════════════════════════════════════
+   MOBILE BAR (hidden on desktop)
+═══════════════════════════════════════════════ */
+#mobile-bar { display: none; }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE — MOBILE (≤ 767px)
+═══════════════════════════════════════════════ */
+@media (max-width: 767px) {
+  /* Layout: vertical stack */
+  body {
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Top bar */
+  #mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, var(--red-dark), var(--red-mid));
+    color: #FFE8A0;
+    padding: 9px 14px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(139,0,0,0.4);
+    z-index: 200;
+  }
+  #mobile-brand {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  #mobile-tab-btns { display: flex; gap: 6px; }
+  .m-tab {
+    background: rgba(255,255,255,0.12);
+    color: #FFE8A0;
+    border: 1.5px solid rgba(255,255,255,0.28);
+    border-radius: 20px;
+    padding: 5px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .m-tab.active {
+    background: rgba(255,255,255,0.3);
+    color: #fff;
+    border-color: rgba(255,255,255,0.6);
+  }
+
+  /* Editor panel */
+  #editor-panel {
+    display: none;
+    width: 100%;
+    min-width: unset;
+    height: 0;
+    flex: 1;
+    overflow-y: auto;
+    border-right: none;
+    border-bottom: 2px solid var(--gold);
+    padding: 10px 12px 32px;
+  }
+  #editor-panel.panel-active {
+    display: block;
+    height: auto;
+  }
+  /* Hide the "Biodata Editor" h2 heading on mobile (redundant with mobile bar) */
+  #editor-panel .editor-header { display: none; }
+
+  /* Preview panel */
+  #preview-panel {
+    display: none;
+    flex: 1;
+    padding: 8px;
+    overflow: auto;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  #preview-panel.panel-active { display: flex; }
+
+  /* Card: transform-origin set; zoom applied by JS */
+  #biodata-card { transform-origin: top center; }
+
+  /* Action bar */
+  #action-bar { flex-wrap: wrap; }
+  #btn-print, #btn-pdf { flex: 1; min-width: 88px; font-size: 11px; }
+
+  /* Make form inputs a touch-friendlier */
+  .form-section input,
+  .form-section select,
+  .form-section textarea { font-size: 14px !important; padding: 7px 8px; }
+  .m-tab, #btn-print, #btn-pdf, .btn-outline { min-height: 36px; }
+
+  /* Map smaller on mobile */
+  #leaflet-map { height: 160px; }
+}
+
+/* ═══════════════════════════════════════════════
    PRINT CSS
 ═══════════════════════════════════════════════ */
 @media print {

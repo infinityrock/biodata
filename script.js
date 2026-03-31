@@ -1487,6 +1487,103 @@ async function downloadPDF() {
 }
 
 /* ════════════════════════════════════════════
+   COLLAPSIBLE FORM SECTIONS
+════════════════════════════════════════════ */
+function initCollapsibleSections() {
+  const isMobile = window.innerWidth < 768;
+
+  document.querySelectorAll('.form-section').forEach((section, idx) => {
+    const h3 = section.querySelector('h3');
+    if (!h3) return;
+
+    // Wrap all siblings of h3 into a .section-body div
+    const body = document.createElement('div');
+    body.className = 'section-body';
+    [...section.children].forEach(child => {
+      if (child !== h3) body.appendChild(child);
+    });
+    section.appendChild(body);
+
+    // Collapse all sections except the first on mobile
+    const startCollapsed = isMobile && idx > 0;
+    if (startCollapsed) {
+      body.style.maxHeight = '0';
+      section.classList.add('collapsed');
+    } else {
+      body.style.maxHeight = body.scrollHeight + 'px';
+      // After initial render, lift the constraint so dropdowns can expand freely
+      setTimeout(() => {
+        if (!section.classList.contains('collapsed')) body.style.maxHeight = 'none';
+      }, 400);
+    }
+
+    h3.addEventListener('click', () => {
+      if (section.classList.contains('collapsed')) {
+        // Expanding
+        section.classList.remove('collapsed');
+        body.style.maxHeight = body.scrollHeight + 'px';
+        body.addEventListener('transitionend', () => {
+          if (!section.classList.contains('collapsed')) body.style.maxHeight = 'none';
+        }, { once: true });
+      } else {
+        // Collapsing — force a numeric maxHeight first so transition fires
+        body.style.maxHeight = body.scrollHeight + 'px';
+        body.getBoundingClientRect(); // flush layout
+        body.style.maxHeight = '0';
+        section.classList.add('collapsed');
+      }
+    });
+  });
+}
+
+/* ════════════════════════════════════════════
+   SCALE BIODATA CARD FOR MOBILE
+════════════════════════════════════════════ */
+function scaleBiodataCard() {
+  const card  = document.getElementById('biodata-card');
+  const panel = document.getElementById('preview-panel');
+  if (!card || !panel) return;
+
+  if (window.innerWidth >= 768) {
+    card.style.zoom = '';
+    return;
+  }
+  // 210mm ≈ 794px at 96dpi; leave 16px breathing room
+  const availW  = panel.clientWidth - 16;
+  const nominalW = 794;
+  const scale   = Math.min(1, availW / nominalW);
+  card.style.zoom = scale;
+}
+
+window.addEventListener('resize', scaleBiodataCard);
+
+/* ════════════════════════════════════════════
+   MOBILE TAB SWITCHING
+════════════════════════════════════════════ */
+function initMobileTabs() {
+  const tabs    = document.querySelectorAll('.m-tab');
+  const editor  = document.getElementById('editor-panel');
+  const preview = document.getElementById('preview-panel');
+
+  function switchTo(view) {
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.view === view));
+    if (view === 'edit') {
+      editor.classList.add('panel-active');
+      preview.classList.remove('panel-active');
+    } else {
+      editor.classList.remove('panel-active');
+      preview.classList.add('panel-active');
+      requestAnimationFrame(scaleBiodataCard);
+    }
+  }
+
+  tabs.forEach(tab => tab.addEventListener('click', () => switchTo(tab.dataset.view)));
+
+  // On mobile start with Edit panel visible
+  if (window.innerWidth < 768) switchTo('edit');
+}
+
+/* ════════════════════════════════════════════
    INIT
 ════════════════════════════════════════════ */
 document.addEventListener('DOMContentLoaded', async () => {
@@ -1498,8 +1595,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   initPhotoUpload();
   initPhotoPlacement();
   initMapToggle();
+  initCollapsibleSections();
+  initMobileTabs();
 
   await populateFromData(SAMPLE_DATA);
+  // Re-open all sections after data loads (dynamic content may need more height)
+  document.querySelectorAll('.form-section:not(.collapsed) .section-body').forEach(b => {
+    b.style.maxHeight = 'none';
+  });
 
   document.getElementById('btn-print').addEventListener('click', () => window.print());
   document.getElementById('btn-pdf').addEventListener('click', downloadPDF);
