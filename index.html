@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hindu Marriage Biodata Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════
+       EDITOR PANEL
+  ═══════════════════════════════ -->
+  <aside id="editor-panel">
+    <div class="editor-header">
+      <h2>&#9670; Biodata Editor</h2>
+    </div>
+
+    <!-- Photo Upload -->
+    <div class="form-section">
+      <h3>Photo</h3>
+      <div id="photo-drop-zone">
+        <img id="photo-thumb" src="" alt="Photo preview" />
+        <label for="photo-input" class="upload-btn">&#128247; Upload Photo</label>
+        <input type="file" id="photo-input" accept="image/*" />
+        <button id="clear-photo-btn">&#10005; Remove</button>
+      </div>
+      <div class="placement-toggle">
+        <span>Position:</span>
+        <label><input type="radio" name="photo-pos" value="right" checked /> Right</label>
+        <label><input type="radio" name="photo-pos" value="center" /> Center</label>
+      </div>
+    </div>
+
+    <!-- Personal Details -->
+    <div class="form-section">
+      <h3>Personal Details</h3>
+      <label>Full Name<input id="f-name" type="text" /></label>
+      <label>Date of Birth
+        <input id="f-dob" type="date" min="1940-01-01" max="2015-12-31" />
+      </label>
+      <label class="label-group">Time of Birth</label>
+      <div class="time-row">
+        <select id="f-tob-hour" class="time-sel"></select>
+        <select id="f-tob-min"  class="time-sel"></select>
+        <select id="f-tob-period" class="time-sel">
+          <option value="AM">AM</option>
+          <option value="PM" selected>PM</option>
+        </select>
+      </div>
+
+      <label class="label-group">Place of Birth</label>
+      <div class="cascade-group">
+        <select id="f-pob-state" class="cascade-select"><option value="">— State —</option></select>
+        <select id="f-pob-district" class="cascade-select" disabled><option value="">— District —</option></select>
+        <select id="f-pob-city" class="cascade-select" disabled><option value="">— City —</option></select>
+      </div>
+
+      <label>Height<input id="f-height" type="text" placeholder="e.g. 5'2&quot;" /></label>
+      <label>Complexion<input id="f-complexion" type="text" /></label>
+      <label>Religious<input id="f-religious" type="text" /></label>
+      <label>Caste<input id="f-caste" type="text" /></label>
+    </div>
+
+    <!-- Astrological Details -->
+    <div class="form-section">
+      <h3>Astrological Details</h3>
+      <label>Rashi (Zodiac Sign)
+        <select id="f-rashi">
+          <option value="">— Select Rashi —</option>
+        </select>
+      </label>
+      <label>Manglik
+        <select id="f-manglik">
+          <option>Yes</option>
+          <option>No</option>
+          <option>Partial (Anshik)</option>
+        </select>
+      </label>
+      <label>Gotra (Paternal / Papa's Side)<input id="f-gotra" type="text" /></label>
+      <label>Dadi ka Gotra (Paternal Grandmother)<input id="f-dadi-gotra" type="text" /></label>
+      <label>Mother's Gotra (Nani's Side)<input id="f-mother-gotra" type="text" /></label>
+    </div>
+
+    <!-- Education & Profession -->
+    <div class="form-section">
+      <h3>Education &amp; Profession</h3>
+      <label>Education<input id="f-education" type="text" /></label>
+      <label>Occupation<input id="f-occupation" type="text" /></label>
+      <label>Annual Income<input id="f-income" type="text" placeholder="e.g. ₹7,50,000" /></label>
+    </div>
+
+    <!-- Family Details -->
+    <div class="form-section">
+      <h3>Family Details</h3>
+      <label>Father's Name<input id="f-father-name" type="text" /></label>
+      <label>Father's Occupation<input id="f-father-occ" type="text" /></label>
+      <label>Mother's Name<input id="f-mother-name" type="text" /></label>
+      <label>Mother's Occupation<input id="f-mother-occ" type="text" /></label>
+      <label>Sisters<input id="f-sisters" type="text" placeholder="e.g. 1 (Married)" /></label>
+      <label>Brothers<input id="f-brothers" type="text" /></label>
+    </div>
+
+    <!-- Contact -->
+    <div class="form-section">
+      <h3>Contact Information</h3>
+
+      <label class="label-group">Hometown / Address City</label>
+      <div class="cascade-group">
+        <select id="f-home-state" class="cascade-select"><option value="">— State —</option></select>
+        <select id="f-home-district" class="cascade-select" disabled><option value="">— District —</option></select>
+        <select id="f-home-city" class="cascade-select" disabled><option value="">— City —</option></select>
+      </div>
+      <label>Street / Area <small>(optional)</small>
+        <input id="f-address-detail" type="text" placeholder="e.g. Naya Mohalla, Near Temple" />
+      </label>
+      <label>Mobile<input id="f-mobile" type="tel" /></label>
+    </div>
+
+    <!-- Map Options -->
+    <div class="form-section">
+      <h3>&#127757; Location Map</h3>
+      <label class="toggle-row">
+        <input type="checkbox" id="toggle-map" />
+        <span>Show map on biodata</span>
+      </label>
+      <p class="hint">Shows Place of Birth &amp; Hometown on India map</p>
+    </div>
+
+    <!-- Actions -->
+    <div id="action-bar">
+      <button id="btn-print">&#128424; Print</button>
+      <button id="btn-pdf">&#128229; Download PDF</button>
+      <button id="btn-reset" class="btn-outline">&#8635; Reset</button>
+    </div>
+
+    <!-- Buy Me a Coffee -->
+    <div id="bmc-wrap">
+      <a id="bmc-btn" href="https://www.buymeacoffee.com/YOUR_USERNAME" target="_blank" rel="noopener">
+        &#9749; Buy me a coffee
+      </a>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════
+       PREVIEW PANEL
+  ═══════════════════════════════ -->
+  <main id="preview-panel">
+    <div id="biodata-card" class="photo-right">
+
+      <!-- Corner Swastik -->
+      <div class="corner-deco corner-tl" id="swastik-tl"></div>
+      <div class="corner-deco corner-tr" id="swastik-tr"></div>
+      <div class="corner-deco corner-bl" id="swastik-bl"></div>
+      <div class="corner-deco corner-br" id="swastik-br"></div>
+
+      <!-- Top bar -->
+      <div class="border-bar top-bar"></div>
+
+      <!-- Header -->
+      <header class="card-header">
+        <div class="ganesh-icon">
+          <img src="ganesh.png" alt="Ganesh Ji" class="ganesh-img" />
+        </div>
+        <div class="card-title-block">
+          <div class="sanskrit-top">॥ श्री गणेशाय नमः ॥</div>
+          <h1 class="biodata-title">Marriage Biodata</h1>
+          <div class="sanskrit-sub">— शुभ विवाह —</div>
+        </div>
+        <div class="ganesh-icon">
+          <img src="ganesh.png" alt="Ganesh Ji" class="ganesh-img ganesh-flip" />
+        </div>
+      </header>
+
+      <div class="ornament-divider" id="ornament-top"></div>
+
+      <!-- Card Body -->
+      <div id="card-body">
+
+        <!-- Photo -->
+        <div id="photo-block">
+          <div class="photo-frame">
+            <img id="preview-photo" src="" alt="Photo" />
+          </div>
+          <div class="photo-name-label" id="preview-photo-name">Disha Mewade</div>
+        </div>
+
+        <!-- Sections -->
+        <div id="sections-block">
+
+          <div class="card-section" id="section-personal">
+            <h3 class="section-heading">Personal Details</h3>
+            <table class="detail-table">
+              <tr><td class="lbl">Full Name</td><td>:</td><td class="val" id="p-name"></td></tr>
+              <tr><td class="lbl">Date of Birth</td><td>:</td><td class="val" id="p-dob"></td></tr>
+              <tr><td class="lbl">Time of Birth</td><td>:</td><td class="val" id="p-tob"></td></tr>
+              <tr><td class="lbl">Place of Birth</td><td>:</td><td class="val" id="p-pob"></td></tr>
+              <tr><td class="lbl">Height</td><td>:</td><td class="val" id="p-height"></td></tr>
+              <tr><td class="lbl">Complexion</td><td>:</td><td class="val" id="p-complexion"></td></tr>
+              <tr><td class="lbl">Religious</td><td>:</td><td class="val" id="p-religious"></td></tr>
+              <tr><td class="lbl">Caste</td><td>:</td><td class="val" id="p-caste"></td></tr>
+            </table>
+          </div>
+
+          <div class="card-section" id="section-astro">
+            <h3 class="section-heading">Astrological Details</h3>
+            <table class="detail-table">
+              <tr><td class="lbl">Rashi</td><td>:</td><td class="val" id="p-rashi"></td></tr>
+              <tr><td class="lbl">Manglik</td><td>:</td><td class="val" id="p-manglik"></td></tr>
+              <tr><td class="lbl">Gotra (Paternal)</td><td>:</td><td class="val" id="p-gotra"></td></tr>
+              <tr><td class="lbl">Dadi ka Gotra</td><td>:</td><td class="val" id="p-dadi-gotra"></td></tr>
+              <tr><td class="lbl">Mother's Gotra</td><td>:</td><td class="val" id="p-mother-gotra"></td></tr>
+            </table>
+          </div>
+
+          <div class="card-section" id="section-education">
+            <h3 class="section-heading">Education &amp; Profession</h3>
+            <table class="detail-table">
+              <tr><td class="lbl">Education</td><td>:</td><td class="val" id="p-education"></td></tr>
+              <tr><td class="lbl">Occupation</td><td>:</td><td class="val" id="p-occupation"></td></tr>
+              <tr><td class="lbl">Annual Income</td><td>:</td><td class="val" id="p-income"></td></tr>
+            </table>
+          </div>
+
+          <div class="card-section" id="section-family">
+            <h3 class="section-heading">Family Details</h3>
+            <table class="detail-table">
+              <tr><td class="lbl">Father's Name</td><td>:</td><td class="val" id="p-father-name"></td></tr>
+              <tr><td class="lbl">Father's Occ.</td><td>:</td><td class="val" id="p-father-occ"></td></tr>
+              <tr><td class="lbl">Mother's Name</td><td>:</td><td class="val" id="p-mother-name"></td></tr>
+              <tr><td class="lbl">Mother's Occ.</td><td>:</td><td class="val" id="p-mother-occ"></td></tr>
+              <tr><td class="lbl">Sisters</td><td>:</td><td class="val" id="p-sisters"></td></tr>
+              <tr><td class="lbl">Brothers</td><td>:</td><td class="val" id="p-brothers"></td></tr>
+            </table>
+          </div>
+
+          <div class="card-section" id="section-contact">
+            <h3 class="section-heading">Contact Information</h3>
+            <table class="detail-table">
+              <tr><td class="lbl">Address</td><td>:</td><td class="val" id="p-address"></td></tr>
+              <tr><td class="lbl">Mobile</td><td>:</td><td class="val" id="p-mobile"></td></tr>
+            </table>
+          </div>
+
+        </div><!-- /sections-block -->
+      </div><!-- /card-body -->
+
+      <!-- Map Section (hidden by default) -->
+      <div id="map-section">
+        <div class="map-section-heading">
+          <span id="map-heading-ornament"></span>
+          <span>Location Map</span>
+          <span id="map-heading-ornament2"></span>
+        </div>
+        <div id="leaflet-map"></div>
+        <div class="map-legend">
+          <span class="legend-pob">📍 Place of Birth</span>
+          <span class="legend-home">🏠 Hometown</span>
+        </div>
+      </div>
+
+      <div class="ornament-divider" id="ornament-bottom"></div>
+      <div class="border-bar bottom-bar"></div>
+      <div class="card-footer">॥ ॐ नमः शिवाय ॥</div>
+
+    </div><!-- /biodata-card -->
+  </main>
+
+  <script src="ganesh_b64.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
